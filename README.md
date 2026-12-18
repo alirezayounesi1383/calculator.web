@@ -33,7 +33,7 @@ TECHNOLOGIES
 - Keyboard event handling
 - Handling mathematical operators and user input
 
-https://github.com/alirezayounesi1383/calculator.web
+https://alirezayounesi1383.github.io/calculator.web/
 
 
 ---
