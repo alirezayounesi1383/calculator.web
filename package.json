@@ -1,0 +1,20 @@
+{
+  "name": "calculator",
+  "version": "1.0.0",
+  "description": "calculator.js",
+  "homepage": "https://github.com/alirezayounesi1383/calculator.web#readme",
+  "bugs": {
+    "url": "https://github.com/alirezayounesi1383/calculator.web/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alirezayounesi1383/calculator.web.git"
+  },
+  "license": "ISC",
+  "author": "alireza younesi",
+  "type": "commonjs",
+  "main": "scripts.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}

@@ -20,6 +20,7 @@ numbers.forEach(function (elem) {
 
 del.addEventListener("click", () => {
   show.value = show.value.slice(0, -1);
+  show.scrollLeft = show.scrollWidth;
 });
 clean.addEventListener("click", () => {
   show.value = "";
@@ -71,10 +72,14 @@ dot.addEventListener("click", () => {
   });
 
   let num = show.value.slice(op + 1);
-  if (!num.includes(".")) {
+  if (!num.includes(".") && num !== "") {
     show.value += ".";
+  } else if (num == "") {
+    show.value += "0.";
   }
+  show.scrollLeft = show.scrollWidth;
 });
+
 let func = [plus, minus, multiply, divide, percent];
 function addOperator() {
   func.forEach((elem) => {
@@ -97,3 +102,42 @@ function addOperator() {
   });
 }
 addOperator();
+equal.addEventListener("click", () => {
+  show.value = eval(show.value);
+});
+function token(ex) {
+  let tokens = [];
+  let currentNumber = "";
+  let isNumber = "1234567890.";
+  for (let i = 0; i < ex.length; i++) {
+    if (isNumber.includes(ex[i])) {
+      currentNumber += ex[i];
+    } else {
+      if (
+        ex[i] == "-" &&
+        ("+%*/-".includes(ex[i - 1]) || currentNumber == "")
+      ) {
+        currentNumber += "-";
+      } else {
+        tokens.push(currentNumber, ex[i]);
+        currentNumber = "";
+      }
+    }
+  }
+  if (currentNumber !== "") {
+    tokens.push(currentNumber);
+  }
+  console.log(tokens);
+  return tokens;
+}
+
+function valid(token) {
+  token.forEach((elem) => {
+    if (Number.isNaN(Number(elem))) {
+      console.log(false);
+    } else {
+      console.log(true);
+    }
+  });
+}
+valid(token("0."));
