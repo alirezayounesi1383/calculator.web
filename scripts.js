@@ -81,63 +81,151 @@ dot.addEventListener("click", () => {
 });
 
 let func = [plus, minus, multiply, divide, percent];
+
 function addOperator() {
   func.forEach((elem) => {
-    elem.addEventListener("click", function (e) {
-      if (show.value.length > 0 && !"+-*%/".includes(show.value.slice(-1))) {
-        if (elem.classList.contains("plus")) {
-          show.value += `+`;
-        } else if (elem.classList.contains("mines")) {
-          show.value += `-`;
-        } else if (elem.classList.contains("multiple")) {
-          show.value += `*`;
-        } else if (elem.classList.contains("devide")) {
-          show.value += `/`;
-        } else if (elem.classList.contains("percent")) {
-          show.value += `%`;
+    elem.addEventListener("click", function () {
+      let lastChar = show.value.slice(-1);
+
+      if (elem === percent) {
+        if (
+          show.value.length > 0 &&
+          !" +-*/%".trim().includes(lastChar) &&
+          lastChar !== "%"
+        ) {
+          show.value += "%";
+        }
+      } else {
+        if (
+          show.value.length > 0 &&
+          (!"+-*/".includes(lastChar) || lastChar === "%")
+        ) {
+          if (elem === plus) {
+            show.value += "+";
+          } else if (elem === minus) {
+            show.value += "-";
+          } else if (elem === multiply) {
+            show.value += "*";
+          } else if (elem === divide) {
+            show.value += "/";
+          }
         }
       }
+
       show.scrollLeft = show.scrollWidth;
     });
   });
 }
+
 addOperator();
-equal.addEventListener("click", () => {
-  show.value = eval(show.value);
-});
-function token(ex) {
-  let tokens = [];
-  let currentNumber = "";
-  let isNumber = "1234567890.";
-  for (let i = 0; i < ex.length; i++) {
-    if (isNumber.includes(ex[i])) {
-      currentNumber += ex[i];
-    } else {
-      if (
-        ex[i] == "-" &&
-        ("+%*/-".includes(ex[i - 1]) || currentNumber == "")
-      ) {
-        currentNumber += "-";
+function percentage(tokens) {
+  let result = tokens.slice();
+
+  for (let i = 0; i < result.length; i++) {
+    if (result[i] === "%") {
+      let value = result[i - 1];
+      let operator = result[i - 2];
+      let base = result[i - 3];
+
+      if ((operator === "+" || operator === "-") && base !== undefined) {
+        result[i - 1] = `(${base}*${value}/100)`;
       } else {
-        tokens.push(currentNumber, ex[i]);
-        currentNumber = "";
+        result[i - 1] = `(${value}/100)`;
+      }
+
+      result.splice(i, 1);
+    }
+  }
+
+  return result.join("");
+}
+equal.addEventListener("click", () => {
+  function token(ex) {
+    let tokens = [];
+    let currentNumber = "";
+    let isNumber = "1234567890.";
+    for (let i = 0; i < ex.length; i++) {
+      if (isNumber.includes(ex[i])) {
+        currentNumber += ex[i];
+      } else {
+        if (
+          ex[i] == "-" &&
+          ("+%*/-".includes(ex[i - 1]) || currentNumber == "")
+        ) {
+          currentNumber += "-";
+        } else {
+          // tokens.push(currentNumber, ex[i]);
+          // currentNumber = "";
+          if (currentNumber !== "") {
+            tokens.push(currentNumber);
+          }
+
+          tokens.push(ex[i]);
+          currentNumber = "";
+        }
       }
     }
-  }
-  if (currentNumber !== "") {
-    tokens.push(currentNumber);
-  }
-  console.log(tokens);
-  return tokens;
-}
-
-function valid(token) {
-  token.forEach((elem) => {
-    if (Number.isNaN(Number(elem))) {
-      console.log(false);
-    } else {
-      console.log(true);
+    if (currentNumber !== "") {
+      tokens.push(currentNumber);
     }
-  });
-}
-valid(token("0."));
+    console.log(tokens);
+    return tokens;
+  }
+
+  function valid(token) {
+    let validation = [];
+    token.forEach((elem) => {
+      if (
+        (!Number.isNaN(Number(elem)) || "+-%/*".includes(elem)) &&
+        elem !== ""
+      ) {
+        validation.push(true);
+      } else {
+        validation.push(false);
+      }
+    });
+    if (validation.includes(false)) {
+      return false;
+    } else {
+      return true;
+    }
+  }
+  let vtokens = token(show.value);
+  let flag = valid(vtokens);
+  if (flag) {
+    let expression = percentage(vtokens);
+    let res = eval(expression);
+    if (!Number.isNaN(res)) {
+      show.value = res;
+    } else {
+      show.value = "Error";
+    }
+  } else {
+    show.value = "Error";
+  }
+});
+document.addEventListener("keydown", function (event) {
+  let keys = {
+    "+": plus,
+    "-": minus,
+    "*": multiply,
+    "/": divide,
+    "%": percent,
+    ".": dot,
+    ",": dot,
+    Enter: equal,
+    Backspace: del,
+    Escape: clean,
+  };
+  let key = event.key;
+  if ("0123456789".includes(key)) {
+    document
+      .querySelector(
+        `.${["zero", "one", "two", "three", "four", "five", "six", "seven", "eghit", "nine"][Number(key)]}`,
+      )
+      .click();
+  } else if (keys[key]) {
+    event.preventDefault();
+    keys[key].click();
+  }
+});
